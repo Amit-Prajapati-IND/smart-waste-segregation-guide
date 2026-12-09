@@ -1,0 +1,6 @@
+{
+  "name": "GLA University Smart Waste Segregation Guide",
+  "description": "Campus waste lookup, bin locator, and AI uncertainty guide for GLA University residents and housekeeping volunteers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

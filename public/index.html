@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GLA University Smart Waste Segregation Guide</title>
+    <meta
+      name="description"
+      content="Campus waste lookup, bin locator, and AI uncertainty guide for GLA University residents and housekeeping volunteers."
+    />
+    <meta property="og:title" content="GLA University Smart Waste Segregation Guide" />
+    <meta
+      property="og:description"
+      content="Campus waste lookup, bin locator, and AI uncertainty guide for GLA University residents and housekeeping volunteers."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content" data-i18n="skip_to_content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#search" class="brand-wordmark" data-nav-home>GLA EcoGuide</a>
+
+        <nav class="primary-nav" aria-label="Primary pages">
+          <button
+            type="button"
+            class="nav-link is-active"
+            data-tab="search"
+            data-i18n="nav_search"
+            aria-current="page"
+          >
+            Search Waste
+          </button>
+          <button type="button" class="nav-link" data-tab="guide" data-i18n="nav_guide">
+            Item Guide
+          </button>
+          <button type="button" class="nav-link" data-tab="bins" data-i18n="nav_bins">
+            Bin Locations
+          </button>
+          <button type="button" class="nav-link" data-tab="suggest" data-i18n="nav_suggest">
+            Suggest an Item
+          </button>
+        </nav>
+
+        <div class="header-utilities">
+          <div class="utility-selects">
+            <label for="theme-select" class="visually-hidden" data-i18n="label_theme">Theme</label>
+            <select id="theme-select" class="header-select" aria-label="Theme">
+              <option value="light" data-i18n="theme_light">Eco Light</option>
+              <option value="dark" data-i18n="theme_dark">Campus Dark</option>
+              <option value="contrast" data-i18n="theme_contrast">High Contrast</option>
+            </select>
+
+            <label for="lang-select" class="visually-hidden" data-i18n="label_language">Language</label>
+            <select id="lang-select" class="header-select" aria-label="Language">
+              <option value="en">English (en)</option>
+              <option value="hi">हिन्दी (hi)</option>
+              <option value="ta">தமிழ் (ta)</option>
+              <option value="bn">বাংলা (bn)</option>
+            </select>
+          </div>
+
+          <div id="auth-header-controls" class="auth-header-controls">
+            <!-- Guest state -->
+            <div id="auth-guest-group" class="auth-status-group">
+              <span id="auth-guest-badge" class="auth-badge auth-badge--guest" data-i18n="guest_badge">
+                Guest Mode (Read &amp; Search)
+              </span>
+              <button type="button" id="open-auth-btn" class="btn-header-primary" data-i18n="btn_signin_register">
+                Sign In / Register
+              </button>
+            </div>
+
+            <!-- Authenticated state -->
+            <div id="auth-user-group" class="auth-status-group" hidden>
+              <div class="auth-user-summary">
+                <span id="auth-user-name" class="auth-user-name"></span>
+                <span aria-hidden="true">·</span>
+                <span id="auth-user-id" class="mono-text auth-user-id"></span>
+                <span id="auth-user-role-badge" class="auth-badge"></span>
+              </div>
+              <button type="button" id="logout-btn" class="btn-header-secondary" data-i18n="btn_logout">
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="preview-banner" class="preview-banner" role="status" hidden>
+      <div class="preview-banner-inner">
+        <div class="preview-banner-copy">
+          <span class="preview-banner-tag" data-i18n="preview_tag">Frontend Preview Mode</span>
+          <span class="preview-banner-text" data-i18n="preview_text">
+            Backend API not detected — running with pre-seeded GLA University sample data and local browser storage.
+          </span>
+        </div>
+        <button type="button" id="reset-preview-btn" class="btn-ghost-sm" data-i18n="preview_reset">
+          Reset Sample Data
+        </button>
+      </div>
+    </div>
+
+    <main id="main-content" class="main-shell">
+      <!-- PAGE 1: SEARCH WASTE -->
+      <section id="view-search" class="view-section is-active" aria-labelledby="search-heading">
+        <div class="page-intro">
+          <p class="page-kicker" data-i18n="search_kicker">GLA University Campus Waste Directory</p>
+          <h1 id="search-heading" class="page-title" data-i18n="search_title">
+            Check the right campus bin before you toss it.
+          </h1>
+          <p class="page-lead" data-i18n="search_lead">
+            Look up any everyday campus item to see official GLA disposal rules, nearby bin stations, and clear uncertainty notices whenever an estimate relies on AI guidance.
+          </p>
+        </div>
+
+        <section class="search-panel" aria-label="Waste item search">
+          <form id="search-form" class="search-form" novalidate>
+            <label for="search-input" class="visually-hidden" data-i18n="search_input_label">Search a waste item</label>
+            <div class="search-input-row">
+              <div class="search-input-wrap">
+                <svg
+                  class="search-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input
+                  id="search-input"
+                  name="q"
+                  type="search"
+                  class="search-input"
+                  placeholder="Try banana peel, plastic water bottle, old AA battery, or greasy pizza box"
+                  data-i18n-placeholder="search_placeholder"
+                  autocomplete="off"
+                />
+              </div>
+              <button type="submit" class="btn-primary" data-i18n="search_btn">Search Item</button>
+            </div>
+            <p id="search-error" class="field-error" role="alert" hidden></p>
+          </form>
+
+          <div class="sample-chips-row">
+            <span class="sample-chips-label" data-i18n="quick_examples">Quick examples:</span>
+            <div class="sample-chips-list">
+              <button type="button" class="sample-chip" data-sample="banana peel">
+                banana peel
+              </button>
+              <button type="button" class="sample-chip" data-sample="plastic water bottle">
+                plastic water bottle
+              </button>
+              <button type="button" class="sample-chip" data-sample="old AA battery">
+                old AA battery
+              </button>
+              <button type="button" class="sample-chip" data-sample="greasy pizza box">
+                greasy pizza box
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="search-results" class="search-results" aria-live="polite"></section>
+      </section>
+
+      <!-- PAGE 2: ITEM GUIDE -->
+      <section id="view-guide" class="view-section" aria-labelledby="guide-heading" hidden>
+        <div class="section-header-row">
+          <div>
+            <p class="page-kicker" data-i18n="guide_kicker">Official Segregation Index</p>
+            <h1 id="guide-heading" class="section-title" data-i18n="guide_title">Campus Item Guide</h1>
+          </div>
+          <div class="section-stat" id="guide-count">0 verified items</div>
+        </div>
+
+        <div id="guide-permission-notice" class="permission-notice" role="note">
+          <div class="permission-notice-content">
+            <strong id="guide-permission-title">Read-Only Official Directory (Campus Resident Mode)</strong>
+            <p id="guide-permission-copy">
+              Official campus waste rules are read-only for Campus Residents and curated by Housekeeping Volunteers to keep recycling streams uncontaminated. Need to add a missing item? Submit it on the Suggest an Item page.
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="category-filters" role="group" aria-label="Filter items by waste category">
+            <button type="button" class="filter-btn is-active" data-guide-category="All" data-i18n="cat_all">
+              All
+            </button>
+            <button type="button" class="filter-btn" data-guide-category="Wet Waste" data-i18n="cat_wet">
+              Wet Waste
+            </button>
+            <button type="button" class="filter-btn" data-guide-category="Dry Waste" data-i18n="cat_dry">
+              Dry Waste
+            </button>
+            <button type="button" class="filter-btn" data-guide-category="E-Waste" data-i18n="cat_ewaste">
+              E-Waste
+            </button>
+            <button type="button" class="filter-btn" data-guide-category="Hazardous Waste" data-i18n="cat_hazard">
+              Hazardous Waste
+            </button>
+          </div>
+
+          <div class="inline-filter-wrap">
+            <label for="guide-filter-input" class="visually-hidden" data-i18n="guide_filter_label">Filter items by keyword</label>
+            <input
+              id="guide-filter-input"
+              type="search"
+              class="inline-filter-input"
+              placeholder="Filter items or instructions..."
+              data-i18n-placeholder="guide_filter_placeholder"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div id="guide-list" class="guide-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- PAGE 3: BIN LOCATIONS -->
+      <section id="view-bins" class="view-section" aria-labelledby="bins-heading" hidden>
+        <div class="section-header-row">
+          <div>
+            <p class="page-kicker" data-i18n="bins_kicker">GLA University Facilities</p>
+            <h1 id="bins-heading" class="section-title" data-i18n="bins_title">Campus Bin Locations</h1>
+          </div>
+          <div class="section-stat" id="bins-count">0 stations</div>
+        </div>
+
+        <p class="section-lead" data-i18n="bins_lead">
+          Filter campus collection stations by accepted waste stream to locate the nearest Green Wet-Waste, Blue Dry-Waste, Purple E-Waste, or Red Hazardous bin.
+        </p>
+
+        <div class="filter-toolbar">
+          <div class="category-filters" role="group" aria-label="Filter bin stations by accepted waste category">
+            <button type="button" class="filter-btn is-active" data-bin-category="All" data-i18n="cat_all">
+              All
+            </button>
+            <button type="button" class="filter-btn" data-bin-category="Wet Waste" data-i18n="cat_wet">
+              Wet Waste
+            </button>
+            <button type="button" class="filter-btn" data-bin-category="Dry Waste" data-i18n="cat_dry">
+              Dry Waste
+            </button>
+            <button type="button" class="filter-btn" data-bin-category="E-Waste" data-i18n="cat_ewaste">
+              E-Waste
+            </button>
+            <button type="button" class="filter-btn" data-bin-category="Hazardous Waste" data-i18n="cat_hazard">
+              Hazardous Waste
+            </button>
+          </div>
+        </div>
+
+        <div id="bins-list" class="bins-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- PAGE 4: SUGGEST AN ITEM -->
+      <section id="view-suggest" class="view-section" aria-labelledby="suggest-heading" hidden>
+        <div class="section-header-row">
+          <div>
+            <p class="page-kicker" data-i18n="suggest_kicker">Community Verification Pipeline</p>
+            <h1 id="suggest-heading" class="section-title" data-i18n="suggest_title">Suggest an Item</h1>
+          </div>
+          <div class="section-stat" id="suggest-count">0 suggestions</div>
+        </div>
+
+        <div class="suggest-layout">
+          <section class="surface-card form-card" aria-labelledby="suggest-form-heading">
+            <h2 id="suggest-form-heading" class="card-heading" data-i18n="suggest_form_heading">
+              Request Official Campus Review
+            </h2>
+            <p class="card-subcopy" data-i18n="suggest_form_subcopy">
+              Found an item on campus without a clear rule? Submit it here so Housekeeping Volunteers can verify its category and disposal instructions.
+            </p>
+
+            <!-- Guest Sign-In Prompt -->
+            <div id="suggest-guest-prompt" class="guest-prompt-box" hidden>
+              <div>
+                <strong data-i18n="suggest_guest_title">Sign in required to submit suggestions</strong>
+                <p data-i18n="suggest_guest_copy">
+                  Guest Mode lets you search items and locate campus bins freely. Sign in with your Campus ID or create an account to submit missing waste items.
+                </p>
+              </div>
+              <button type="button" id="suggest-open-auth-btn" class="btn-primary" data-i18n="btn_signin_to_submit">
+                Sign In to Submit
+              </button>
+            </div>
+
+            <form id="suggest-form" class="suggest-form" novalidate>
+              <div class="form-field">
+                <label for="suggest-user-id" class="field-label">
+                  <span data-i18n="field_campus_id">Campus ID</span>
+                  <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="suggest-user-id"
+                  name="user_id"
+                  type="text"
+                  class="text-input mono-input"
+                  placeholder="e.g., GLA2026"
+                  autocomplete="off"
+                />
+                <p id="error-user-id" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="suggest-item-name" class="field-label">
+                  <span data-i18n="field_item_name">Item Name</span>
+                  <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="suggest-item-name"
+                  name="item_name"
+                  type="text"
+                  class="text-input"
+                  placeholder="e.g., Greasy pizza box or paper coffee cup"
+                  data-i18n-placeholder="field_item_placeholder"
+                  autocomplete="off"
+                />
+                <p id="error-item-name" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="suggest-notes" class="field-label">
+                  <span data-i18n="field_notes">Campus Location &amp; Context Notes</span>
+                  <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="suggest-notes"
+                  name="notes"
+                  rows="3"
+                  class="textarea-input"
+                  placeholder="Where is this item found on campus, and what material or residue makes disposal confusing?"
+                  data-i18n-placeholder="field_notes_placeholder"
+                ></textarea>
+                <p id="error-notes" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="suggest-submit-btn" class="btn-primary" data-i18n="btn_submit_suggestion">
+                  Submit Suggestion
+                </button>
+              </div>
+
+              <div id="suggest-feedback" class="form-feedback" role="status" hidden></div>
+            </form>
+          </section>
+
+          <section class="surface-card table-card" aria-labelledby="suggestions-list-heading">
+            <div class="table-card-header">
+              <div>
+                <h2 id="suggestions-list-heading" class="card-heading" data-i18n="suggestions_list_heading">
+                  Submitted Campus Suggestions
+                </h2>
+                <p id="suggestions-role-summary" class="card-subcopy"></p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="suggestions-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="col_campus_id">Campus ID</th>
+                    <th scope="col" data-i18n="col_item_name">Item Name</th>
+                    <th scope="col" data-i18n="col_notes">Notes</th>
+                    <th scope="col" data-i18n="col_status">Status</th>
+                    <th scope="col" id="suggestions-action-col" data-i18n="col_action" hidden>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="suggestions-tbody"></tbody>
+              </table>
+            </div>
+            <div id="suggestions-empty" class="empty-state" data-i18n="suggestions_empty" hidden>
+              No campus suggestions have been submitted yet.
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- AUTHENTICATION MODAL -->
+    <div id="auth-modal-backdrop" class="modal-backdrop" hidden>
+      <div
+        id="auth-modal"
+        class="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+      >
+        <div class="modal-header">
+          <div>
+            <p class="page-kicker" data-i18n="auth_modal_kicker">GLA University Access</p>
+            <h2 id="auth-modal-title" class="modal-title" data-i18n="auth_modal_title">
+              Sign In or Create Account
+            </h2>
+          </div>
+          <button
+            type="button"
+            id="auth-modal-close-btn"
+            class="modal-close-btn"
+            aria-label="Close authentication dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button
+            type="button"
+            role="tab"
+            id="auth-tab-login"
+            class="auth-tab is-active"
+            data-auth-tab="login"
+            aria-selected="true"
+            data-i18n="auth_tab_signin"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="auth-tab-register"
+            class="auth-tab"
+            data-auth-tab="register"
+            aria-selected="false"
+            data-i18n="auth_tab_register"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <!-- SIGN IN PANEL -->
+        <form id="auth-login-form" class="suggest-form" novalidate>
+          <div class="demo-fill-box">
+            <span class="demo-fill-label" data-i18n="auth_demo_label">Demo credentials for quick testing:</span>
+            <div class="demo-fill-actions">
+              <button
+                type="button"
+                id="demo-fill-resident-btn"
+                class="demo-fill-btn"
+                data-i18n="auth_demo_resident"
+              >
+                Quick Fill Demo Resident (GLA2026)
+              </button>
+              <button
+                type="button"
+                id="demo-fill-volunteer-btn"
+                class="demo-fill-btn"
+                data-i18n="auth_demo_volunteer"
+              >
+                Quick Fill Demo Volunteer (VOL001)
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="login-campus-id" class="field-label">
+              <span data-i18n="field_campus_id">Campus ID</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="login-campus-id"
+              name="campus_id"
+              type="text"
+              class="text-input mono-input"
+              placeholder="e.g., GLA2026 or VOL001"
+              autocomplete="username"
+            />
+            <p id="error-login-campus-id" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="login-password" class="field-label">
+              <span data-i18n="field_password">Password</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              class="text-input"
+              placeholder="Minimum 6 characters"
+              autocomplete="current-password"
+            />
+            <p id="error-login-password" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <p id="auth-login-error" class="field-error" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button type="button" id="auth-login-cancel-btn" class="btn-secondary" data-i18n="btn_cancel">
+              Cancel
+            </button>
+            <button type="submit" id="auth-login-submit-btn" class="btn-primary" data-i18n="auth_btn_signin">
+              Sign In
+            </button>
+          </div>
+        </form>
+
+        <!-- CREATE ACCOUNT PANEL -->
+        <form id="auth-register-form" class="suggest-form" novalidate hidden>
+          <div class="form-field">
+            <label for="reg-campus-id" class="field-label">
+              <span data-i18n="field_campus_id">Campus ID</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-campus-id"
+              name="campus_id"
+              type="text"
+              class="text-input mono-input"
+              placeholder="3-30 characters (e.g., GLA2027)"
+              autocomplete="username"
+            />
+            <p id="error-reg-campus-id" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-name" class="field-label">
+              <span data-i18n="field_full_name">Full Name</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-name"
+              name="name"
+              type="text"
+              class="text-input"
+              placeholder="2-60 characters"
+              autocomplete="name"
+            />
+            <p id="error-reg-name" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-password" class="field-label">
+              <span data-i18n="field_password">Password</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="reg-password"
+              name="password"
+              type="password"
+              class="text-input"
+              placeholder="Minimum 6 characters"
+              autocomplete="new-password"
+            />
+            <p id="error-reg-password" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="reg-role" class="field-label">
+              <span data-i18n="field_role">Campus Role</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="reg-role" name="role" class="select-input">
+              <option value="resident" data-i18n="role_resident">Campus Resident</option>
+              <option value="volunteer" data-i18n="role_volunteer">Housekeeping Volunteer</option>
+            </select>
+            <p id="error-reg-role" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <p id="auth-register-error" class="field-error" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button type="button" id="auth-reg-cancel-btn" class="btn-secondary" data-i18n="btn_cancel">
+              Cancel
+            </button>
+            <button type="submit" id="auth-reg-submit-btn" class="btn-primary" data-i18n="auth_btn_create">
+              Create Account
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- VOLUNTEER APPROVAL MODAL -->
+    <div id="approval-modal-backdrop" class="modal-backdrop" hidden>
+      <div
+        id="approval-modal"
+        class="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div class="modal-header">
+          <div>
+            <p class="page-kicker" data-i18n="modal_approve_kicker">Housekeeping Volunteer Review</p>
+            <h2 id="modal-title" class="modal-title" data-i18n="modal_approve_title">
+              Approve &amp; Add to Official Guide
+            </h2>
+          </div>
+          <button
+            type="button"
+            id="modal-close-btn"
+            class="modal-close-btn"
+            aria-label="Close approval dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-context">
+          <div class="modal-context-row">
+            <span class="modal-context-label" data-i18n="modal_suggested_item">Suggested Item</span>
+            <strong id="modal-item-name" class="modal-context-value"></strong>
+          </div>
+          <div class="modal-context-row">
+            <span class="modal-context-label" data-i18n="modal_submitted_by">Submitted By</span>
+            <span id="modal-user-id" class="mono-text"></span>
+          </div>
+          <div class="modal-context-row">
+            <span class="modal-context-label" data-i18n="modal_resident_notes">Resident Notes</span>
+            <p id="modal-notes" class="modal-context-notes"></p>
+          </div>
+        </div>
+
+        <form id="approval-form" class="suggest-form" novalidate>
+          <div class="form-field">
+            <label for="approve-category" class="field-label">
+              <span data-i18n="modal_official_category">Official Waste Category</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="approve-category" name="category" class="select-input">
+              <option value="" data-i18n="modal_select_category">Select waste category...</option>
+              <option value="Wet Waste" data-i18n="cat_wet">Wet Waste</option>
+              <option value="Dry Waste" data-i18n="cat_dry">Dry Waste</option>
+              <option value="E-Waste" data-i18n="cat_ewaste">E-Waste</option>
+              <option value="Hazardous Waste" data-i18n="cat_hazard">Hazardous Waste</option>
+            </select>
+            <p id="error-approve-category" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="approve-instructions" class="field-label">
+              <span data-i18n="modal_disposal_instructions">Campus-Approved Disposal Instructions</span>
+              <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="approve-instructions"
+              name="instructions"
+              rows="4"
+              class="textarea-input"
+              placeholder="Write clear instructions telling residents which bin to use and any preparation required."
+              data-i18n-placeholder="modal_instructions_placeholder"
+            ></textarea>
+            <p id="error-approve-instructions" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <p id="error-approve-general" class="field-error" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button type="button" id="modal-cancel-btn" class="btn-secondary" data-i18n="btn_cancel">
+              Cancel
+            </button>
+            <button type="submit" id="modal-confirm-btn" class="btn-primary" data-i18n="btn_publish_rule">
+              Publish Official Rule
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span data-i18n="footer_brand">GLA University · Smart Waste Segregation Guide</span>
+        <span data-i18n="footer_tagline">
+          Verified campus rules and transparent uncertainty notices for cleaner recycling streams
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
